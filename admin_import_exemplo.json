@@ -1,0 +1,9 @@
+{
+  "usuarios": {
+    "COLE_SEU_UID_AQUI": {
+      "displayName": "Seu usuario",
+      "tag": "admin",
+      "role": "admin"
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "config": {
+      "catalog": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageCatalog').val() === true)"
+      }
+    },
+
+    "configuracoesGlobais": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')"
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        "$notificationId": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+          "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300" },
+          "title": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)" },
+          "type": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 40)" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "read": { ".validate": "newData.isBoolean()" }
+        }
+      }
+    },
+
+    "onlineStatus": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin')",
+        "lastActive": { ".validate": "newData.isNumber()" },
+        "displayName": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)" },
+        "tag": { ".validate": "!newData.exists() || (newData.isString() && (newData.val().toLowerCase() === 'visitante' || newData.val().toLowerCase() === 'hells' || newData.val().toLowerCase() === 'admin'))" }
+      }
+    },
+
+    "usuarios": {
+      ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageUsers').val() === true)",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageUsers').val() === true)",
+        ".write": "auth != null && (((auth.uid === $uid) && (!data.exists() || data.child('tag').val() === newData.child('tag').val()) && (!data.exists() || data.child('role').val() === newData.child('role').val()) && (!data.exists() || data.child('permissoes').val() === newData.child('permissoes').val())) || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageUsers').val() === true)",
+        "displayName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+        "email": { ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/))" },
+        "tag": { ".validate": "newData.isString() && (newData.val().toLowerCase() === 'visitante' || newData.val().toLowerCase() === 'hells' || newData.val().toLowerCase() === 'admin')" },
+        "role": { ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'user')" },
+        "lastActive": { ".validate": "!newData.exists() || newData.isNumber()" },
+        "photoURL": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 500)" },
+        "permissoes": {
+          "$perm": {
+            ".validate": "newData.isBoolean() && ($perm === 'viewDashboard' || $perm === 'manageUsers' || $perm === 'manageCatalog' || $perm === 'manageDossies' || $perm === 'exportData' || $perm === 'manageLayout' || $perm === 'sendNotifications' || $perm === 'viewAuditLogs')"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "adminLogs": {
+      ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('viewAuditLogs').val() === true)",
+      "$logId": {
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('viewAuditLogs').val() === true)",
+        "action": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+        "actorUid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+        "actorName": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)" },
+        "actorTag": { ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 20)" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "details": { ".validate": "!newData.exists() || newData.hasChildren()" }
+      }
+    },
+
+    "vendas": {
+      ".indexOn": ["registradoPorId"],
+      ".read": "auth != null",
+      "$saleId": {
+        ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'hells' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('exportData').val() === true || data.child('registradoPorId').val() === auth.uid)",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'hells' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageDossies').val() === true || ((!data.exists() && newData.child('registradoPorId').val() === auth.uid) || (data.exists() && data.child('registradoPorId').val() === auth.uid && newData.child('registradoPorId').val() === auth.uid)))"
+      }
+    },
+
+    "organizacoes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'hells' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageDossies').val() === true)"
+    },
+
+    "dossies": {
+      ".read": "auth != null",
+      "$org": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'admin' || root.child('usuarios').child(auth.uid).child('tag').val().toLowerCase() === 'hells' || root.child('usuarios').child(auth.uid).child('role').val() === 'admin' || root.child('usuarios').child(auth.uid).child('permissoes').child('manageDossies').val() === true)",
+        ".indexOn": ["nome"]
+      }
+    }
+  }
+}
